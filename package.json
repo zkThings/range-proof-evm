@@ -1,0 +1,54 @@
+{
+  "name": "@zkthings/range-proof-evm",
+  "version": "0.1.0",
+  "description": "Range Proof for EVM - Prove values are within ranges without revealing them. Part of zkSDK ecosystem for simplified ZK development",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist",
+    "templates",
+    "zkConfig"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "test": "bun run src/test/test-range-proofs.ts",
+    "test:age": "bun run src/test/test-age-verification.ts",
+    "prepublishOnly": "bun run build && bun test",
+    "clean": "rm -rf dist",
+    "compile:circuits": "node src/test/compileCircuits.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zkThings/range-proof-evm.git"
+  },
+  "bugs": {
+    "url": "https://github.com/zkThings/range-proof-evm/issues"
+  },
+  "homepage": "https://zksdk.io",
+  "keywords": [
+    "zksdk",
+    "zero-knowledge",
+    "range-proof",
+    "age-verification",
+    "evm",
+    "cryptography",
+    "circom",
+    "snarkjs"
+  ],
+  "author": "Saeed Dawod",
+  "license": "MIT",
+  "dependencies": {
+    "circomlibjs": "^0.1.7",
+    "ffjavascript": "^0.3.1",
+    "snarkjs": "^0.7.5"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.5",
+    "@types/snarkjs": "^0.7.8",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.5.4"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}
