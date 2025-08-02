@@ -177,58 +177,7 @@ const verifierCode = await rangeProof.exportSolidityVerifier(proof);
 // Save to file for deployment
 import fs from 'fs';
 fs.writeFileSync('RangeVerifier.sol', verifierCode);
-```
-
-### Deploy with Hardhat
-
-```typescript
-// hardhat.config.js
-import { HardhatUserConfig } from "hardhat/config";
-
-const config: HardhatUserConfig = {
-  solidity: "0.8.19",
-  networks: {
-    sepolia: {
-      url: "YOUR_RPC_URL",
-      accounts: ["YOUR_PRIVATE_KEY"]
-    }
-  }
-};
-
-// Deploy script (scripts/deploy.js)
-async function main() {
-  const RangeVerifier = await ethers.getContractFactory("RangeVerifier");
-  const verifier = await RangeVerifier.deploy();
-  await verifier.deployed();
-  
-  console.log("RangeVerifier deployed to:", verifier.address);
-}
-
-// Deploy: npx hardhat run scripts/deploy.js --network sepolia
-```
-
-### Verify Proofs On-Chain
-
-```solidity
-// Your smart contract
-import "./RangeVerifier.sol";
-
-contract AgeVerification {
-    RangeVerifier public immutable verifier;
-    
-    constructor(address _verifier) {
-        verifier = RangeVerifier(_verifier);
-    }
-    
-    function verifyAge(
-        uint[2] memory _pA,
-        uint[2][2] memory _pB,
-        uint[2] memory _pC,
-        uint[1] memory _publicSignals
-    ) public view returns (bool) {
-        return verifier.verifyProof(_pA, _pB, _pC, _publicSignals);
-    }
-}
+// Now deploy RangeVerifier.sol to your blockchain
 ```
 
 ## Security Considerations
