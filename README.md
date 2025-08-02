@@ -35,12 +35,19 @@ bun add @zkthings/range-proof-evm
 ```typescript
 import { RangeProof } from '@zkthings/range-proof-evm';
 
+// Initialize the range proof system
+const rangeProof = new RangeProof();
+
 // Prove you're 18+ without revealing exact age
 const ageProof = await rangeProof.prove(25, 18, 255);
 
 // Verify the proof
 const isValid = await rangeProof.verify(ageProof);
 console.log('Valid adult:', isValid); // true
+
+// Export Solidity verifier for on-chain verification
+const verifierContract = await rangeProof.exportSolidityVerifier(ageProof);
+// Deploy this contract to your blockchain for on-chain verification
 ```
 
 ## Complete API Reference
@@ -121,7 +128,7 @@ await rangeProof.prove(25, 18, 255);
 
 ```typescript
 // Force specific circuit size (only if you need to optimize manually)
-await rangeProof.proveRange(value, min, max, 16); // Force 16-bit circuit
+await rangeProof.prove(value, min, max, 16); // Force 16-bit circuit
 ```
 
 ## Working with Negative Numbers
@@ -143,14 +150,14 @@ await rangeProof.prove(15, 10, 30); // Range: -10°C to 10°C
 ```typescript
 try {
   // This will throw if value is outside range
-  const proof = await rangeProof.proveRange(150, 0, 100);
+  const proof = await rangeProof.prove(150, 0, 100);
 } catch (error) {
   console.error('Value outside range:', error.message);
 }
 
 try {
   // This will throw if age > 255 (circuit limit)
-  const proof = await rangeProof.proveRange(300, 18, 255);
+  const proof = await rangeProof.prove(300, 18, 255);
 } catch (error) {
   console.error('Age too large for circuit:', error.message);
 }
@@ -164,13 +171,64 @@ Export verifier contracts for on-chain verification:
 // Generate a proof first
 const proof = await rangeProof.prove(25, 18, 255);
 
-// Export verifier (auto-detects bit size from proof)
+// Export verifier contract (auto-detects bit size from proof)
 const verifierCode = await rangeProof.exportSolidityVerifier(proof);
 
-// Or manually specify bit size (legacy)
-// const verifierCode = await rangeProof.exportSolidityVerifier(8, 'groth16');
+// Save to file for deployment
+import fs from 'fs';
+fs.writeFileSync('RangeVerifier.sol', verifierCode);
+```
 
-// Deploy and verify proofs on-chain
+### Deploy with Hardhat
+
+```typescript
+// hardhat.config.js
+import { HardhatUserConfig } from "hardhat/config";
+
+const config: HardhatUserConfig = {
+  solidity: "0.8.19",
+  networks: {
+    sepolia: {
+      url: "YOUR_RPC_URL",
+      accounts: ["YOUR_PRIVATE_KEY"]
+    }
+  }
+};
+
+// Deploy script (scripts/deploy.js)
+async function main() {
+  const RangeVerifier = await ethers.getContractFactory("RangeVerifier");
+  const verifier = await RangeVerifier.deploy();
+  await verifier.deployed();
+  
+  console.log("RangeVerifier deployed to:", verifier.address);
+}
+
+// Deploy: npx hardhat run scripts/deploy.js --network sepolia
+```
+
+### Verify Proofs On-Chain
+
+```solidity
+// Your smart contract
+import "./RangeVerifier.sol";
+
+contract AgeVerification {
+    RangeVerifier public immutable verifier;
+    
+    constructor(address _verifier) {
+        verifier = RangeVerifier(_verifier);
+    }
+    
+    function verifyAge(
+        uint[2] memory _pA,
+        uint[2][2] memory _pB,
+        uint[2] memory _pC,
+        uint[1] memory _publicSignals
+    ) public view returns (bool) {
+        return verifier.verifyProof(_pA, _pB, _pC, _publicSignals);
+    }
+}
 ```
 
 ## Security Considerations
