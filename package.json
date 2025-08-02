@@ -24,7 +24,7 @@
   "bugs": {
     "url": "https://github.com/zkThings/range-proof-evm/issues"
   },
-  "homepage": "https://zksdk.io",
+  "homepage": "https://zksdk.dev",
   "keywords": [
     "zksdk",
     "zero-knowledge",
@@ -33,7 +33,8 @@
     "evm",
     "cryptography",
     "circom",
-    "snarkjs"
+    "snarkjs",
+    "zk"
   ],
   "author": "Saeed Dawod",
   "license": "MIT",
