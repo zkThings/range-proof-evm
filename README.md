@@ -194,7 +194,7 @@ await rangeProof.prove(85000, 50000, 500000);
 
 - ✅ **Private**: Your actual value (85000)
 - ❌ **Public**: Range bounds (50000, 500000) 
-- ✅ **Zero Knowledge**: Verifier learns nothing about your actual value
+- ✅ **Zero-Knowledge**: Verifier learns nothing about your actual value
 
 ### Best Practices
 
